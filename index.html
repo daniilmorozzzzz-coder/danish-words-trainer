@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Danish Words Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f5f5f7;
+      color: #111827;
+    }
+
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      margin-bottom: 16px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      padding: 4px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 0;
+      font-size: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tab.active {
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      font-weight: 600;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], input[type="time"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .word-list {
+      max-height: 280px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      gap: 8px;
+    }
+
+    .word-text {
+      display: flex;
+      flex-direction: column;
+      max-width: calc(100% - 70px);
+    }
+
+    .word-header {
+      font-size: 14px;
+    }
+
+    .word-danish {
+      font-weight: 600;
+    }
+
+    .word-ipa {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      margin-left: 4px;
+    }
+
+    .word-phonetic {
+      font-size: 13px;
+      margin-left: 4px;
+      color: #4b5563;
+    }
+
+    .word-translation {
+      font-size: 13px;
+      color: #111827;
+    }
+
+    .word-meta {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .flashcard {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .flash-main {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .flash-sub {
+      font-size: 18px;
+      color: #4b5563;
+      min-height: 24px;
+    }
+
+    .flash-ipa {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .flash-ipa span {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .flash-controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      gap: 8px;
+    }
+
+    .flash-controls button {
+      flex: 1;
+    }
+
+    .small-text {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .reminder-status {
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .reminder-status span {
+      font-weight: 600;
+    }
+
+    .alert {
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .inputs-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .input-full {
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🇩🇰 Danish Words Trainer</h1>
+  <p style="text-align:center;font-size:13px;color:#6b7280;margin-top:0;">
+    Можна додавати як <strong>по полях</strong>, так і <strong>однією стрічкою</strong> у форматі:<br>
+    <strong>Arbejde — [ˈɑːˌbɑjdə] — (арбайде) — працювати</strong>
+  </p>
+
+  <!-- Вкладки -->
+  <div class="tabs">
+    <div class="tab active" data-tab="words">Слова</div>
+    <div class="tab" data-tab="study">Тренування</div>
+    <div class="tab" data-tab="reminder">Нагадування</div>
+  </div>
+
+  <!-- Екран: Слова -->
+  <div id="screen-words" class="screen">
+    <div class="card">
+      <h2>Нове слово (структуровано)</h2>
+      <div class="inputs-grid">
+        <div class="input-full">
+          <label for="categoryInput">Категорія (необов’язково)</label>
+          <input type="text" id="categoryInput" placeholder="Напр. Діяльність та дієслова">
+        </div>
+
+        <div>
+          <label for="danishInput">Данською</label>
+          <input type="text" id="danishInput" placeholder="Arbejde">
+        </div>
+
+        <div>
+          <label for="ipaInput">IPA-транскрипція</label>
+          <input type="text" id="ipaInput" placeholder="[ˈɑːˌbɑjdə]">
+        </div>
+
+        <div>
+          <label for="phoneticInput">Вимова українськими літерами</label>
+          <input type="text" id="phoneticInput" placeholder="(арбайде)">
+        </div>
+
+        <div>
+          <label for="translationInput">Переклад</label>
+          <input type="text" id="translationInput" placeholder="працювати">
+        </div>
+      </div>
+
+      <button id="addWordBtn" class="primary" disabled>Додати слово</button>
+      <p class="small-text" style="margin-top:6px;">
+        Мінімум: данське слово + переклад. IPA та вимова бажані для зручних карток.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Додати одним рядком</h2>
+      <label for="rawInput">Встав рядки у форматі:<br>
+        <span class="small-text">
+          Arbejde — [ˈɑːˌbɑjdə] — (арбайде) — працювати
+        </span>
+      </label>
+      <textarea id="rawInput" placeholder="Arbejde — [ˈɑːˌbɑjdə] — (арбайде) — працювати
+Lære — [ˈlɛːʌ] — (лее-о) — вчити"></textarea>
+      <button id="addRawBtn" class="secondary">Додати зі строки</button>
+      <p class="small-text">
+        Можеш вставити <strong>одразу кілька рядків</strong> — кожен форматуватиметься як окреме слово.
+        Категорія візьметься з поля вище (якщо заповнене).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Усі слова</h2>
+      <div id="emptyMessage" class="small-text">
+        Ще немає слів. Додай перше вище 🙂
+      </div>
+      <div id="wordList" class="word-list"></div>
+    </div>
+  </div>
+
+  <!-- Екран: Тренування -->
+  <div id="screen-study" class="screen" style="display:none;">
+    <div class="card">
+      <h2>Картки</h2>
+      <div id="studyEmpty" class="small-text">
+        Спочатку додай хоча б одне слово у вкладці «Слова».
+      </div>
+      <div id="studyArea" style="display:none;">
+        <div class="flashcard">
+          <div id="progressText" class="small-text" style="margin-bottom:8px;"></div>
+          <div class="flash-main" id="flashDanish"></div>
+          <div class="flash-ipa" id="flashIpa"></div>
+          <div class="flash-sub" id="flashTranslation"></div>
+          <div class="hint" id="flashHint"></div>
+        </div>
+        <div class="flash-controls">
+          <button id="prevBtn" class="secondary">← Назад</button>
+          <button id="toggleBtn" class="primary">Показати переклад</button>
+          <button id="nextBtn" class="secondary">Далі →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Екран: Нагадування -->
+  <div id="screen-reminder" class="screen" style="display:none;">
+    <div class="card">
+      <h2>Щоденне нагадування</h2>
+      <label for="timeInput">Час заняття</label>
+      <input type="time" id="timeInput">
+
+      <button id="saveTimeBtn" class="primary">Зберегти час</button>
+
+      <div id="reminderStatus" class="reminder-status"></div>
+
+      <div class="alert">
+        ℹ️ Нагадування спрацює лише якщо сторінка відкрита в браузері / як вкладка на айфоні.
+        Для справжніх системних сповіщень потрібен нативний iOS-додаток.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== ЗБЕРІГАННЯ СЛІВ ======
+    const STORAGE_KEY = 'danish_words_list_v2';
+    const REMINDER_KEY = 'danish_words_reminder_time';
+
+    let words = [];
+
+    function migrateOldData() {
+      // спробуємо підтягнути попередню версію, якщо нової ще немає
+      const newData = localStorage.getItem(STORAGE_KEY);
+      if (newData) return;
+
+      const oldData = localStorage.getItem('danish_words_list');
+      if (!oldData) return;
+
+      try {
+        const parsed = JSON.parse(oldData);
+        if (Array.isArray(parsed)) {
+          const migrated = parsed.map(w => ({
+            id: w.id || Date.now(),
+            danish: w.danish || '',
+            translation: w.translation || '',
+            ipa: '',
+            phonetic: '',
+            category: ''
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        }
+      } catch (e) {
+        console.error('Помилка міграції старих даних', e);
+      }
+    }
+
+    function loadWords() {
+      migrateOldData();
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) {
+        try {
+          words = JSON.parse(data);
+        } catch (e) {
+          words = [];
+        }
+      }
+    }
+
+    function saveWords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+    }
+
+    // ====== РОБОТА З ІНТЕРФЕЙСОМ: СЛОВА ======
+    const categoryInput = document.getElementById('categoryInput');
+    const danishInput = document.getElementById('danishInput');
+    const ipaInput = document.getElementById('ipaInput');
+    const phoneticInput = document.getElementById('phoneticInput');
+    const translationInput = document.getElementById('translationInput');
+    const addWordBtn = document.getElementById('addWordBtn');
+    const wordList = document.getElementById('wordList');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    const rawInput = document.getElementById('rawInput');
+    const addRawBtn = document.getElementById('addRawBtn');
+
+    function updateAddButtonState() {
+      const d = danishInput.value.trim();
+      const t = translationInput.value.trim();
+      addWordBtn.disabled = !(d && t);
+    }
+
+    danishInput.addEventListener('input', updateAddButtonState);
+    translationInput.addEventListener('input', updateAddButtonState);
+
+    addWordBtn.addEventListener('click', () => {
+      const category = categoryInput.value.trim();
+      const danish = danishInput.value.trim();
+      const ipa = ipaInput.value.trim();
+      const phonetic = phoneticInput.value.trim();
+      const translation = translationInput.value.trim();
+      if (!danish || !translation) return;
+
+      const newWord = {
+        id: Date.now() + Math.random(),
+        category,
+        danish,
+        ipa,
+        phonetic,
+        translation
+      };
+      words.unshift(newWord);
+      saveWords();
+
+      danishInput.value = '';
+      ipaInput.value = '';
+      phoneticInput.value = '';
+      translationInput.value = '';
+      updateAddButtonState();
+      renderWordList();
+      initStudy();
+    });
+
+    // Додавання з одного/кількох рядків
+    addRawBtn.addEventListener('click', () => {
+      const text = rawInput.value.trim();
+      if (!text) return;
+
+      const category = categoryInput.value.trim();
+      const lines = text.split(/\r?\n/);
+      let added = 0;
+
+      lines.forEach(line => {
+        const l = line.trim();
+        if (!l) return;
+
+        // Розбиваємо по довгому тире. Якщо його нема, пробуємо звичайний дефіс.
+        let parts = l.split('—');
+        if (parts.length === 1) {
+          parts = l.split('-');
+        }
+        if (parts.length < 2) return; // потрібно хоча б слово + переклад
+
+        const danish = (parts[0] || '').trim();
+        const ipa = (parts[1] || '').trim();
+        const phonetic = (parts[2] || '').trim();
+        const translation = parts.length >= 4
+          ? parts.slice(3).join('—').trim()
+          : (parts[parts.length - 1] || '').trim();
+
+        if (!danish || !translation) return;
+
+        const newWord = {
+          id: Date.now() + Math.random(),
+          category,
+          danish,
+          ipa,
+          phonetic,
+          translation
+        };
+        words.unshift(newWord);
+        added++;
+      });
+
+      if (added > 0) {
+        saveWords();
+        renderWordList();
+        initStudy();
+      }
+
+      rawInput.value = '';
+    });
+
+    function deleteWord(id) {
+      words = words.filter(w => w.id !== id);
+      saveWords();
+      renderWordList();
+      initStudy();
+    }
+
+    function renderWordList() {
+      wordList.innerHTML = '';
+      if (words.length === 0) {
+        emptyMessage.style.display = 'block';
+        return;
+      }
+      emptyMessage.style.display = 'none';
+
+      words.forEach(word => {
+        const div = document.createElement('div');
+        div.className = 'word-item';
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'word-text';
+
+        const header = document.createElement('div');
+        header.className = 'word-header';
+
+        const d = document.createElement('span');
+        d.className = 'word-danish';
+        d.textContent = word.danish || '';
+
+        const ipa = document.createElement('span');
+        ipa.className = 'word-ipa';
+        ipa.textContent = word.ipa ? word.ipa : '';
+
+        const phon = document.createElement('span');
+        phon.className = 'word-phonetic';
+        phon.textContent = word.phonetic ? word.phonetic : '';
+
+        header.appendChild(d);
+        if (ipa.textContent) header.appendChild(ipa);
+        if (phon.textContent) header.appendChild(phon);
+
+        const trans = document.createElement('div');
+        trans.className = 'word-translation';
+        trans.textContent = word.translation || '';
+
+        const meta = document.createElement('div');
+        meta.className = 'word-meta';
+        meta.textContent = word.category ? word.category : '';
+
+        textDiv.appendChild(header);
+        textDiv.appendChild(trans);
+        if (meta.textContent) {
+          textDiv.appendChild(meta);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = 'Видалити';
+        delBtn.addEventListener('click', () => deleteWord(word.id));
+
+        div.appendChild(textDiv);
+        div.appendChild(delBtn);
+
+        wordList.appendChild(div);
+      });
+    }
+
+    // ====== ТРЕНУВАННЯ (КАРТКИ) ======
+    const studyEmpty = document.getElementById('studyEmpty');
+    const studyArea = document.getElementById('studyArea');
+    const flashDanish = document.getElementById('flashDanish');
+    const flashIpa = document.getElementById('flashIpa');
+    const flashTranslation = document.getElementById('flashTranslation');
+    const flashHint = document.getElementById('flashHint');
+    const progressText = document.getElementById('progressText');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const toggleBtn = document.getElementById('toggleBtn');
+
+    let currentIndex = 0;
+    let showTranslation = false;
+
+    function initStudy() {
+      if (words.length === 0) {
+        studyEmpty.style.display = 'block';
+        studyArea.style.display = 'none';
+        return;
+      }
+      studyEmpty.style.display = 'none';
+      studyArea.style.display = 'block';
+      currentIndex = 0;
+      showTranslation = false;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      if (words.length === 0) return;
+      const word = words[currentIndex];
+      flashDanish.textContent = word.danish || '';
+
+      const ipaText = word.ipa || '';
+      const phonText = word.phonetic || '';
+
+      let ipaPart = ipaText ? `<span>${ipaText}</span>` : '';
+      let phonPart = phonText ? ` ${phonText}` : '';
+
+      flashIpa.innerHTML = (ipaPart || phonPart)
+        ? ipaPart + phonPart
+        : '<span style="font-size:13px;color:#9ca3af;">(Додай IPA та вимову для цього слова у вкладці «Слова»)</span>';
+
+      flashTranslation.textContent = showTranslation ? (word.translation || '') : '';
+      flashHint.textContent = showTranslation
+        ? ''
+        : 'Натисни «Показати переклад»';
+
+      toggleBtn.textContent = showTranslation
+        ? 'Сховати переклад'
+        : 'Показати переклад';
+
+      progressText.textContent = `Картка ${currentIndex + 1} з ${words.length}`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = words.length === 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showTranslation = false;
+        renderFlashcard();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < words.length - 1) {
+        currentIndex++;
+      } else {
+        currentIndex = 0; // по колу
+      }
+      showTranslation = false;
+      renderFlashcard();
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      showTranslation = !showTranslation;
+      renderFlashcard();
+    });
+
+    // ====== ВКЛАДКИ ======
+    const tabs = document.querySelectorAll('.tab');
+    const screens = {
+      words: document.getElementById('screen-words'),
+      study: document.getElementById('screen-study'),
+      reminder: document.getElementById('screen-reminder')
+    };
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const name = tab.dataset.tab;
+        Object.keys(screens).forEach(key => {
+          screens[key].style.display = key === name ? 'block' : 'none';
+        });
+      });
+    });
+
+    // ====== НАГАДУВАННЯ В СЕРЕДИНІ СТОРІНКИ ======
+    const timeInput = document.getElementById('timeInput');
+    const saveTimeBtn = document.getElementById('saveTimeBtn');
+    const reminderStatus = document.getElementById('reminderStatus');
+
+    function loadReminderTime() {
+      const time = localStorage.getItem(REMINDER_KEY);
+      if (time) {
+        timeInput.value = time;
+        reminderStatus.innerHTML = `Поточний час нагадування: <span>${time}</span>`;
+      } else {
+        reminderStatus.textContent = 'Час нагадування ще не встановлено.';
+      }
+    }
+
+    saveTimeBtn.addEventListener('click', () => {
+      const value = timeInput.value;
+      if (!value) {
+        reminderStatus.textContent = 'Спочатку вибери час.';
+        return;
+      }
+      localStorage.setItem(REMINDER_KEY, value);
+      reminderStatus.innerHTML = `Поточний час нагадування: <span>${value}</span>`;
+    });
+
+    // Простий щоденний чекер часу (працює тільки коли сторінка відкрита)
+    let lastReminderDate = null;
+
+    function checkReminder() {
+      const time = localStorage.getItem(REMINDER_KEY);
+      if (time) {
+        const [hourStr, minuteStr] = time.split(':');
+        const now = new Date();
+        const h = now.getHours();
+        const m = now.getMinutes();
+
+        const today = now.toDateString();
+        if (lastReminderDate === today) {
+          return; // вже було сьогодні
+        }
+
+        if (Number(hourStr) === h && Number(minuteStr) === m) {
+          lastReminderDate = today;
+          alert('🇩🇰 Час вчити данські слова! Відкрий розділ "Тренування" та повтори кілька карток.');
+        }
+      }
+    }
+
+    setInterval(checkReminder, 1000 * 30); // кожні 30 секунд
+
+    // ====== ІНІЦІАЛІЗАЦІЯ ======
+    loadWords();
+    renderWordList();
+    initStudy();
+    loadReminderTime();
+  </script>
+</body>
+</html>
